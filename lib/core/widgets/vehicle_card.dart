@@ -123,161 +123,153 @@ class VehicleCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(isCompact ? 18 : 22),
           child: Padding(
             padding: EdgeInsets.all(isCompact ? 12 : 16),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final hasBoundedHeight = constraints.hasBoundedHeight;
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // 1. Vehicle Image directly on the card with top-right Popular badge (NO extra inner boxes)
-                    SizedBox(
-                      height: isCompact ? 110 : 155,
-                      child: Stack(
-                        children: [
-                          // Vehicle cutout image centered directly in the card
-                          Positioned.fill(
-                            child: Center(
-                              child: _buildVehicleImage(),
-                            ),
-                          ),
-
-                          // Green "Popular" Pill Badge
-                          if (tag != null)
-                            Positioned(
-                              top: 0,
-                              right: 0,
-                              child: Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: isCompact ? 8 : 12,
-                                  vertical: isCompact ? 2.5 : 4,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: badgeColor ?? const Color(0xFF10B981),
-                                  borderRadius: BorderRadius.circular(20),
-                                  boxShadow: const [
-                                    BoxShadow(
-                                      color: Color(0x2610B981),
-                                      blurRadius: 6,
-                                      offset: Offset(0, 2),
-                                    ),
-                                  ],
-                                ),
-                                child: Text(
-                                  tag,
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: isCompact ? 9.5 : 11,
-                                    letterSpacing: 0.2,
-                                  ),
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-
-                    SizedBox(height: isCompact ? 8 : 12),
-
-                    // 2. Title
-                    Text(
-                      vehicle.displayName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: isCompact ? 14 : 18,
-                        fontWeight: FontWeight.w900,
-                        color: const Color(0xFF0F172A),
-                        letterSpacing: -0.3,
-                      ),
-                    ),
-
-                    const SizedBox(height: 2),
-
-                    // 3. Price (Green)
-                    Text(
-                      _formatRate(),
-                      style: TextStyle(
-                        fontSize: isCompact ? 13.5 : 16,
-                        fontWeight: FontWeight.w900,
-                        color: const Color(0xFF059669),
-                      ),
-                    ),
-
-                    SizedBox(height: isCompact ? 6 : 10),
-
-                    // 4. Bullet Specs
-                    _BulletItem(
-                      text: _formatTransmission(),
-                      isCompact: isCompact,
-                    ),
-                    SizedBox(height: isCompact ? 2.5 : 4),
-                    _BulletItem(
-                      text: _formatFuel(),
-                      isCompact: isCompact,
-                    ),
-                    SizedBox(height: isCompact ? 2.5 : 4),
-                    _BulletItem(
-                      text: _getFeatureTag(),
-                      isCompact: isCompact,
-                    ),
-
-                    // Push Book Now button to the lower bottom of the card
-                    if (hasBoundedHeight)
-                      const Spacer()
-                    else
-                      SizedBox(height: isCompact ? 12 : 16),
-
-                    // 5. Orange Glossy Gradient "Book Now →" Button
-                    Container(
-                      height: isCompact ? 36 : 46,
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Color(0xFFFFA53B),
-                            Color(0xFFFF6F00),
-                          ],
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // 1. Vehicle Image directly on the card with top-right Popular badge (NO extra inner boxes)
+                SizedBox(
+                  height: isCompact ? 104 : 155,
+                  child: Stack(
+                    children: [
+                      // Vehicle cutout image centered directly in the card
+                      Positioned.fill(
+                        child: Center(
+                          child: _buildVehicleImage(),
                         ),
-                        borderRadius: BorderRadius.circular(isCompact ? 10 : 14),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Color(0x40FF6F00),
-                            blurRadius: 8,
-                            offset: Offset(0, 3),
-                          ),
-                        ],
                       ),
-                      child: Center(
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              'Book Now',
+
+                      // Green "Popular" Pill Badge
+                      if (tag != null)
+                        Positioned(
+                          top: 0,
+                          right: 0,
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: isCompact ? 8 : 12,
+                              vertical: isCompact ? 2.5 : 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: badgeColor ?? const Color(0xFF10B981),
+                              borderRadius: BorderRadius.circular(20),
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: Color(0x2610B981),
+                                  blurRadius: 6,
+                                  offset: Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Text(
+                              tag,
                               style: TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w800,
-                                fontSize: isCompact ? 12 : 15,
+                                fontSize: isCompact ? 9.5 : 11,
                                 letterSpacing: 0.2,
                               ),
                             ),
-                            SizedBox(width: isCompact ? 4 : 6),
-                            Text(
-                              '→',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w900,
-                                fontSize: isCompact ? 14 : 17,
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
-                      ),
+                    ],
+                  ),
+                ),
+
+                SizedBox(height: isCompact ? 6 : 12),
+
+                // 2. Title
+                Text(
+                  vehicle.displayName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: isCompact ? 14 : 18,
+                    fontWeight: FontWeight.w900,
+                    color: const Color(0xFF0F172A),
+                    letterSpacing: -0.3,
+                  ),
+                ),
+
+                const SizedBox(height: 2),
+
+                // 3. Price (Green)
+                Text(
+                  _formatRate(),
+                  style: TextStyle(
+                    fontSize: isCompact ? 13.5 : 16,
+                    fontWeight: FontWeight.w900,
+                    color: const Color(0xFF059669),
+                  ),
+                ),
+
+                SizedBox(height: isCompact ? 5 : 10),
+
+                // 4. Bullet Specs
+                _BulletItem(
+                  text: _formatTransmission(),
+                  isCompact: isCompact,
+                ),
+                SizedBox(height: isCompact ? 2 : 4),
+                _BulletItem(
+                  text: _formatFuel(),
+                  isCompact: isCompact,
+                ),
+                SizedBox(height: isCompact ? 2 : 4),
+                _BulletItem(
+                  text: _getFeatureTag(),
+                  isCompact: isCompact,
+                ),
+
+                SizedBox(height: isCompact ? 8 : 14),
+
+                // 5. Orange Glossy Gradient "Book Now →" Button
+                Container(
+                  height: isCompact ? 36 : 46,
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Color(0xFFFFA53B),
+                        Color(0xFFFF6F00),
+                      ],
                     ),
-                  ],
-                );
-              },
+                    borderRadius: BorderRadius.circular(isCompact ? 10 : 14),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x40FF6F00),
+                        blurRadius: 8,
+                        offset: Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  child: Center(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Book Now',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w800,
+                            fontSize: isCompact ? 12 : 15,
+                            letterSpacing: 0.2,
+                          ),
+                        ),
+                        SizedBox(width: isCompact ? 4 : 6),
+                        Text(
+                          '→',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w900,
+                            fontSize: isCompact ? 14 : 17,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
