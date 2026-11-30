@@ -5,6 +5,7 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/toast_service.dart';
+import '../../../../core/utils/vehicle_image_helper.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/skeleton_card.dart';
@@ -97,18 +98,13 @@ class _HostVehicleFleetCardState extends State<_HostVehicleFleetCard> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 70,
-                height: 70,
-                decoration: BoxDecoration(
-                  color: AppColors.softOrange,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  widget.vehicle.vehicleType == 'CAR' ? Icons.directions_car_rounded : Icons.two_wheeler_rounded,
-                  color: AppColors.primaryOrange,
-                  size: 36,
-                ),
+              VehicleImageHelper.buildThumbnail(
+                imageUrl: widget.vehicle.primaryImageUrl,
+                vehicleType: widget.vehicle.vehicleType,
+                make: widget.vehicle.make,
+                model: widget.vehicle.model,
+                width: 84,
+                height: 68,
               ),
               const SizedBox(width: 14),
               Expanded(

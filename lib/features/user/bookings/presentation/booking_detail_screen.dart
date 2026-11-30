@@ -5,6 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/utils/toast_service.dart';
+import '../../../../core/utils/vehicle_image_helper.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/secondary_button.dart';
@@ -208,18 +209,13 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
             AppCard(
               child: Row(
                 children: [
-                  Container(
-                    width: 60,
+                  VehicleImageHelper.buildThumbnail(
+                    imageUrl: booking.vehicle!.primaryImageUrl,
+                    vehicleType: booking.vehicle!.vehicleType,
+                    make: booking.vehicle!.make,
+                    model: booking.vehicle!.model,
+                    width: 76,
                     height: 60,
-                    decoration: BoxDecoration(
-                      color: AppColors.softOrange,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(
-                      booking.vehicle!.vehicleType == 'CAR' ? Icons.directions_car_rounded : Icons.two_wheeler_rounded,
-                      color: AppColors.primaryOrange,
-                      size: 32,
-                    ),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
