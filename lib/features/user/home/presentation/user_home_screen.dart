@@ -494,14 +494,14 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> {
   Widget _buildTestimonialsSection() {
     const testimonials = [
       _CustomerReview(
-        name: 'Rahul Sharma',
+        name: 'Aman Singh',
         role: 'Delhi • Weekend Traveler',
         avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
         rating: 5,
         review: 'Super easy booking process and well-maintained vehicles. Loved the service! Saved almost 40% on hourly rates.',
       ),
       _CustomerReview(
-        name: 'Priya Mehta',
+        name: 'Nancy Singh',
         role: 'Noida • Marketing Professional',
         avatarUrl: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80',
         rating: 5,
