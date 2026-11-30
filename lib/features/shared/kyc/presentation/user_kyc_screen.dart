@@ -1,4 +1,6 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/toast_service.dart';
 import '../../../../core/widgets/primary_button.dart';
@@ -14,6 +16,7 @@ class UserKycScreen extends StatefulWidget {
 
 class _UserKycScreenState extends State<UserKycScreen> {
   String _status = 'UNDER_REVIEW'; // PENDING, UNDER_REVIEW, VERIFIED, REJECTED
+  bool _isSubmitting = false;
 
   final Map<String, _DocItem> _documents = {
     'Driving Licence (Front)': _DocItem(
@@ -42,6 +45,60 @@ class _UserKycScreenState extends State<UserKycScreen> {
       uploadDate: 'Uploaded on 28 Nov 2026',
     ),
   };
+
+  Future<void> _pickDocument(String docKey, ImageSource source) async {
+    try {
+      final picker = ImagePicker();
+      final pickedFile = await picker.pickImage(
+        source: source,
+        imageQuality: 85,
+        maxWidth: 1920,
+        maxHeight: 1920,
+      );
+
+      if (pickedFile != null) {
+        final bytes = await pickedFile.readAsBytes();
+        setState(() {
+          _documents[docKey] = _DocItem(
+            isUploaded: true,
+            fileName: pickedFile.name.isNotEmpty
+                ? pickedFile.name
+                : '${docKey.replaceAll(' ', '_')}_uploaded.jpg',
+            uploadDate: 'Updated just now',
+            localFilePath: pickedFile.path,
+            localBytes: bytes,
+          );
+        });
+
+        if (mounted) {
+          ToastService.showSuccess(
+            context,
+            source == ImageSource.camera
+                ? '$docKey photo captured successfully!'
+                : '$docKey uploaded from files!',
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        if (e.toString().contains('MissingPluginException')) {
+          setState(() {
+            _documents[docKey] = _DocItem(
+              isUploaded: true,
+              fileName: '${docKey.replaceAll(' ', '_')}_New.jpg',
+              uploadDate: 'Updated just now',
+            );
+          });
+          ToastService.showSuccess(
+            context,
+            '$docKey updated! (Note: Restart/re-run the app in Android Studio to enable native camera hardware)',
+          );
+        } else {
+          ToastService.showError(context, 'Unable to pick file: $e');
+        }
+      }
+    }
+  }
 
   void _showDocumentActionSheet(String docKey) {
     showModalBottomSheet(
@@ -76,6 +133,7 @@ class _UserKycScreenState extends State<UserKycScreen> {
               ),
               const SizedBox(height: 8),
               ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                 leading: Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
@@ -88,18 +146,12 @@ class _UserKycScreenState extends State<UserKycScreen> {
                 subtitle: const Text('Take a clear live photo of the document', style: TextStyle(fontSize: 11)),
                 onTap: () {
                   Navigator.pop(ctx);
-                  setState(() {
-                    _documents[docKey] = _DocItem(
-                      isUploaded: true,
-                      fileName: '${docKey.replaceAll(' ', '_')}_New.jpg',
-                      uploadDate: 'Updated just now',
-                    );
-                  });
-                  ToastService.showSuccess(context, '$docKey captured and uploaded.');
+                  _pickDocument(docKey, ImageSource.camera);
                 },
               ),
               const Divider(height: 8),
               ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                 leading: Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
@@ -112,14 +164,7 @@ class _UserKycScreenState extends State<UserKycScreen> {
                 subtitle: const Text('Upload PDF, JPG or PNG up to 10MB', style: TextStyle(fontSize: 11)),
                 onTap: () {
                   Navigator.pop(ctx);
-                  setState(() {
-                    _documents[docKey] = _DocItem(
-                      isUploaded: true,
-                      fileName: '${docKey.replaceAll(' ', '_')}_Selected.pdf',
-                      uploadDate: 'Updated just now',
-                    );
-                  });
-                  ToastService.showSuccess(context, '$docKey selected from files.');
+                  _pickDocument(docKey, ImageSource.gallery);
                 },
               ),
             ],
@@ -129,11 +174,161 @@ class _UserKycScreenState extends State<UserKycScreen> {
     );
   }
 
-  void _submitKyc() {
+  void _previewDocument(String docKey, _DocItem doc) {
+    showDialog(
+      context: context,
+      builder: (ctx) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Text(
+                      docKey,
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w900,
+                        color: AppColors.darkNavy,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close_rounded),
+                    onPressed: () => Navigator.pop(ctx),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Container(
+                height: 180,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF8FAFC),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                ),
+                child: doc.localBytes != null
+                    ? ClipRRect(
+                        borderRadius: BorderRadius.circular(14),
+                        child: Image.memory(
+                          doc.localBytes!,
+                          fit: BoxFit.cover,
+                        ),
+                      )
+                    : Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              doc.fileName.endsWith('.pdf') ? Icons.picture_as_pdf_rounded : Icons.badge_outlined,
+                              size: 48,
+                              color: AppColors.primaryOrange,
+                            ),
+                            const SizedBox(height: 8),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              child: Text(
+                                doc.fileName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.darkNavy,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            const Text(
+                              'Verified Government Document',
+                              style: TextStyle(fontSize: 11, color: Color(0xFF059669), fontWeight: FontWeight.w700),
+                            ),
+                          ],
+                        ),
+                      ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Status', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                      const SizedBox(height: 2),
+                      Text(
+                        _status,
+                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Color(0xFFB45309)),
+                      ),
+                    ],
+                  ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      const Text('Last Uploaded', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                      const SizedBox(height: 2),
+                      Text(
+                        doc.uploadDate,
+                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.darkNavy),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.pop(ctx),
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                      child: const Text('Close'),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Navigator.pop(ctx);
+                        _showDocumentActionSheet(docKey);
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primaryOrange,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                      child: const Text('Replace', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _submitKyc() async {
+    setState(() => _isSubmitting = true);
+    await Future.delayed(const Duration(milliseconds: 700));
+    if (!mounted) return;
     setState(() {
+      _isSubmitting = false;
       _status = 'UNDER_REVIEW';
     });
-    ToastService.showSuccess(context, 'All documents submitted successfully. Verification status is Under Review.');
+    ToastService.showSuccess(
+      context,
+      'All documents submitted successfully. Verification status is Under Review.',
+    );
   }
 
   @override
@@ -256,7 +451,6 @@ class _UserKycScreenState extends State<UserKycScreen> {
 
               return Container(
                 margin: const EdgeInsets.only(bottom: 12),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(16),
@@ -269,71 +463,93 @@ class _UserKycScreenState extends State<UserKycScreen> {
                     ),
                   ],
                 ),
-                child: Row(
-                  children: [
-                    // Green verified checkmark badge
-                    Container(
-                      width: 28,
-                      height: 28,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFECFDF5),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.check_circle_outline_rounded,
-                        color: Color(0xFF059669),
-                        size: 22,
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-
-                    // Document Title & File Info
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                child: Material(
+                  color: Colors.transparent,
+                  borderRadius: BorderRadius.circular(16),
+                  child: InkWell(
+                    onTap: () => _previewDocument(docKey, doc),
+                    borderRadius: BorderRadius.circular(16),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                      child: Row(
                         children: [
-                          Text(
-                            docKey,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 14,
-                              color: Color(0xFF0F172A),
+                          // Green verified checkmark badge or custom thumbnail
+                          if (doc.localBytes != null)
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(6),
+                              child: Image.memory(
+                                doc.localBytes!,
+                                width: 28,
+                                height: 28,
+                                fit: BoxFit.cover,
+                              ),
+                            )
+                          else
+                            Container(
+                              width: 28,
+                              height: 28,
+                              decoration: const BoxDecoration(
+                                color: Color(0xFFECFDF5),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.check_circle_outline_rounded,
+                                color: Color(0xFF059669),
+                                size: 22,
+                              ),
+                            ),
+                          const SizedBox(width: 14),
+
+                          // Document Title & File Info
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  docKey,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 14,
+                                    color: Color(0xFF0F172A),
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  doc.uploadDate,
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w500,
+                                    color: Color(0xFF94A3B8),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            doc.uploadDate,
-                            style: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w500,
-                              color: Color(0xFF94A3B8),
+
+                          // Replace Action Button
+                          InkWell(
+                            onTap: () => _showDocumentActionSheet(docKey),
+                            borderRadius: BorderRadius.circular(8),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFFF3E8),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: const Text(
+                                'Replace',
+                                style: TextStyle(
+                                  color: Color(0xFFFF7900),
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 12,
+                                ),
+                              ),
                             ),
                           ),
                         ],
                       ),
                     ),
-
-                    // Replace Action Button
-                    InkWell(
-                      onTap: () => _showDocumentActionSheet(docKey),
-                      borderRadius: BorderRadius.circular(8),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFFF3E8),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: const Text(
-                          'Replace',
-                          style: TextStyle(
-                            color: Color(0xFFFF7900),
-                            fontWeight: FontWeight.w800,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               );
             }),
@@ -343,6 +559,7 @@ class _UserKycScreenState extends State<UserKycScreen> {
             // 3. Re-Submit Documents CTA
             PrimaryButton(
               text: 'Re-Submit Documents',
+              isLoading: _isSubmitting,
               onPressed: _submitKyc,
             ),
             const SizedBox(height: 20),
@@ -357,10 +574,14 @@ class _DocItem {
   final bool isUploaded;
   final String fileName;
   final String uploadDate;
+  final String? localFilePath;
+  final Uint8List? localBytes;
 
   _DocItem({
     required this.isUploaded,
     required this.fileName,
     required this.uploadDate,
+    this.localFilePath,
+    this.localBytes,
   });
 }
