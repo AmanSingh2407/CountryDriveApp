@@ -122,14 +122,17 @@ class VehicleCard extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(isCompact ? 18 : 22),
           child: Padding(
-            padding: EdgeInsets.all(isCompact ? 12 : 16),
+            padding: EdgeInsets.symmetric(
+              horizontal: isCompact ? 10 : 16,
+              vertical: isCompact ? 10 : 16,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
                 // 1. Vehicle Image directly on the card with top-right Popular badge (NO extra inner boxes)
                 SizedBox(
-                  height: isCompact ? 104 : 155,
+                  height: isCompact ? 96 : 155,
                   child: Stack(
                     children: [
                       // Vehicle cutout image centered directly in the card
@@ -175,7 +178,7 @@ class VehicleCard extends StatelessWidget {
                   ),
                 ),
 
-                SizedBox(height: isCompact ? 6 : 12),
+                SizedBox(height: isCompact ? 5 : 12),
 
                 // 2. Title
                 Text(
@@ -183,7 +186,7 @@ class VehicleCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: isCompact ? 14 : 18,
+                    fontSize: isCompact ? 13.5 : 18,
                     fontWeight: FontWeight.w900,
                     color: const Color(0xFF0F172A),
                     letterSpacing: -0.3,
@@ -196,13 +199,13 @@ class VehicleCard extends StatelessWidget {
                 Text(
                   _formatRate(),
                   style: TextStyle(
-                    fontSize: isCompact ? 13.5 : 16,
+                    fontSize: isCompact ? 13 : 16,
                     fontWeight: FontWeight.w900,
                     color: const Color(0xFF059669),
                   ),
                 ),
 
-                SizedBox(height: isCompact ? 5 : 10),
+                SizedBox(height: isCompact ? 4 : 10),
 
                 // 4. Bullet Specs
                 _BulletItem(
@@ -220,11 +223,11 @@ class VehicleCard extends StatelessWidget {
                   isCompact: isCompact,
                 ),
 
-                SizedBox(height: isCompact ? 8 : 14),
+                SizedBox(height: isCompact ? 6 : 14),
 
                 // 5. Orange Glossy Gradient "Book Now →" Button
                 Container(
-                  height: isCompact ? 36 : 46,
+                  height: isCompact ? 34 : 46,
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
                       begin: Alignment.topCenter,

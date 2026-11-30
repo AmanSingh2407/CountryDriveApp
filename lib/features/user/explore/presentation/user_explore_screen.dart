@@ -234,7 +234,7 @@ class _UserExploreScreenState extends ConsumerState<UserExploreScreen> {
                     crossAxisCount: 2,
                     crossAxisSpacing: 12,
                     mainAxisSpacing: 14,
-                    mainAxisExtent: 272,
+                    mainAxisExtent: 285,
                   ),
                   itemCount: vehicles.length,
                   itemBuilder: (context, index) {
@@ -255,10 +255,10 @@ class _UserExploreScreenState extends ConsumerState<UserExploreScreen> {
                   crossAxisCount: 2,
                   crossAxisSpacing: 12,
                   mainAxisSpacing: 14,
-                  mainAxisExtent: 272,
+                  mainAxisExtent: 285,
                 ),
                 itemCount: 6,
-                itemBuilder: (context, index) => const SkeletonCard(height: 272),
+                itemBuilder: (context, index) => const SkeletonCard(height: 285),
               ),
               error: (err, stack) => ErrorRetry(
                 message: 'Failed to load fleet. Please check network connection.',

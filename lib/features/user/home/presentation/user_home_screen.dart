@@ -422,7 +422,7 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> {
 
               vehiclesAsync.when(
                 data: (vehicles) => SizedBox(
-                  height: 272,
+                  height: 275,
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     physics: const BouncingScrollPhysics(),
@@ -443,14 +443,14 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> {
                   ),
                 ),
                 loading: () => SizedBox(
-                  height: 272,
+                  height: 275,
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     itemCount: 3,
                     separatorBuilder: (context, index) => const SizedBox(width: 14),
                     itemBuilder: (context, index) => const SizedBox(
                       width: 220,
-                      child: SkeletonCard(height: 272),
+                      child: SkeletonCard(height: 275),
                     ),
                   ),
                 ),
