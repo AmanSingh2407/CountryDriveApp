@@ -223,7 +223,7 @@ class VehicleCard extends StatelessWidget {
                   isCompact: isCompact,
                 ),
 
-                SizedBox(height: isCompact ? 6 : 14),
+                SizedBox(height: isCompact ? 13 : 18),
 
                 // 5. Orange Glossy Gradient "Book Now →" Button
                 Container(
