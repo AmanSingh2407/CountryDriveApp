@@ -11,6 +11,7 @@ import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/skeleton_card.dart';
 import '../../../../core/widgets/vehicle_card.dart';
 import '../../vehicles/presentation/vehicle_providers.dart';
+import 'widgets/video_player_modal.dart';
 
 class UserHomeScreen extends ConsumerStatefulWidget {
   const UserHomeScreen({super.key});
@@ -463,6 +464,11 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> {
 
               const SizedBox(height: 28),
 
+              // Video Spotlight Section ("Experience CountryDrive")
+              _buildVideoSection(),
+
+              const SizedBox(height: 28),
+
               // Why CountryDrive Section
               const Text('Why Rent with CountryDrive?', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.darkNavy)),
               const SizedBox(height: 12),
@@ -609,6 +615,464 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> {
             itemBuilder: (context, index) {
               final item = testimonials[index];
               return _TestimonialCard(review: item);
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildVideoSection() {
+    const featuredVideo = VideoItem(
+      title: 'Experience CountryDrive: Complete Rental Tour',
+      subtitle: 'Watch how easy it is to find, verify, and drive your favorite car or bike across India with zero hidden charges.',
+      durationStr: '02:15',
+      totalSeconds: 135,
+      thumbnailAsset: 'assets/banners/Golden Mountain Valley Highway at Sunset.png',
+      tag: 'FEATURED TOUR',
+      chapters: [
+        VideoChapter(startSeconds: 0, title: 'Search & Pick Vehicle by City', timestamp: '00:00'),
+        VideoChapter(startSeconds: 30, title: 'Instant 2-Minute Paperless KYC', timestamp: '00:30'),
+        VideoChapter(startSeconds: 65, title: 'Doorstep Drop & Key Handover', timestamp: '01:05'),
+        VideoChapter(startSeconds: 100, title: '24x7 Roadside Assistance & Return', timestamp: '01:40'),
+      ],
+    );
+
+    const videoClips = [
+      VideoItem(
+        title: 'How Instant KYC Works',
+        subtitle: 'Upload Driving Licence & Aadhaar in 60 seconds with instant automated verification.',
+        durationStr: '00:45',
+        totalSeconds: 45,
+        thumbnailAsset: 'assets/banners/Banner1.png',
+        tag: 'TUTORIAL',
+        chapters: [
+          VideoChapter(startSeconds: 0, title: 'Take Licence Photo', timestamp: '00:00'),
+          VideoChapter(startSeconds: 20, title: 'Instant OCR & Face Match', timestamp: '00:20'),
+          VideoChapter(startSeconds: 35, title: 'Ready to Drive', timestamp: '00:35'),
+        ],
+      ),
+      VideoItem(
+        title: 'Mountain Roadtrip in Thar 4x4',
+        subtitle: 'Conquering the scenic mountain highways of Manali and Ladakh with 4x4 SUV rental.',
+        durationStr: '02:10',
+        totalSeconds: 130,
+        thumbnailAsset: 'assets/banners/find-vehicle-banner1.png',
+        tag: 'TRAVEL VLOG',
+        chapters: [
+          VideoChapter(startSeconds: 0, title: 'Starting from Chandigarh', timestamp: '00:00'),
+          VideoChapter(startSeconds: 45, title: 'Tough Mountain Terrains', timestamp: '00:45'),
+          VideoChapter(startSeconds: 95, title: 'Reaching Rohtang Pass', timestamp: '01:35'),
+        ],
+      ),
+      VideoItem(
+        title: 'Host Your Fleet & Earn Monthly',
+        subtitle: 'Turn your idle car or two-wheeler into steady monthly income up to ₹45,000.',
+        durationStr: '01:15',
+        totalSeconds: 75,
+        thumbnailAsset: 'assets/images/vendor-hero.png',
+        tag: 'EARN WITH US',
+        chapters: [
+          VideoChapter(startSeconds: 0, title: 'List Your Vehicle Details', timestamp: '00:00'),
+          VideoChapter(startSeconds: 25, title: 'Set Custom Rates & Availability', timestamp: '00:25'),
+          VideoChapter(startSeconds: 50, title: 'Automatic Weekly Payouts', timestamp: '00:50'),
+        ],
+      ),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Section Header
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFF3E8),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.play_circle_fill_rounded, size: 12, color: AppColors.primaryOrange),
+                            SizedBox(width: 4),
+                            Text(
+                              'WATCH & EXPLORE',
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w900,
+                                color: AppColors.primaryOrange,
+                                letterSpacing: 0.8,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Experience CountryDrive in Action',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                      color: AppColors.darkNavy,
+                      letterSpacing: -0.3,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  const Text(
+                    'Watch how easy it is to book, unlock, and travel across India',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: Color(0xFF64748B),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+
+        const SizedBox(height: 14),
+
+        // Featured Cinematic Video Card
+        Container(
+          height: 210,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(22),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x1A0F172A),
+                blurRadius: 16,
+                offset: Offset(0, 6),
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(22),
+            child: Stack(
+              children: [
+                // Background Poster
+                Positioned.fill(
+                  child: Image.asset(
+                    featuredVideo.thumbnailAsset,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+
+                // Dark Vignette
+                Positioned.fill(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.black.withValues(alpha: 0.25),
+                          Colors.black.withValues(alpha: 0.8),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+
+                // Top Badges
+                Positioned(
+                  top: 14,
+                  left: 14,
+                  right: 14,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.65),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: Colors.white24),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 7,
+                              height: 7,
+                              decoration: const BoxDecoration(
+                                color: Color(0xFFEF4444),
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            const Text(
+                              'FEATURED TOUR',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.65),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: Colors.white24),
+                        ),
+                        child: const Text(
+                          '2:15 MIN • 4K HD',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Center Glowing Play Button
+                Center(
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: () => VideoPlayerModal.show(context, featuredVideo),
+                      borderRadius: BorderRadius.circular(35),
+                      child: Container(
+                        width: 66,
+                        height: 66,
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [AppColors.primaryOrange, Color(0xFFFF9500)],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 2.5),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.primaryOrange.withValues(alpha: 0.55),
+                              blurRadius: 20,
+                              spreadRadius: 3,
+                            ),
+                          ],
+                        ),
+                        child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 40),
+                      ),
+                    ),
+                  ),
+                ),
+
+                // Bottom Content
+                Positioned(
+                  left: 16,
+                  right: 16,
+                  bottom: 14,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        featuredVideo.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: -0.2,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        featuredVideo.subtitle,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.85),
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w500,
+                          height: 1.3,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Whole card tap trigger
+                Positioned.fill(
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: () => VideoPlayerModal.show(context, featuredVideo),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+
+        const SizedBox(height: 16),
+
+        // Quick Video Clips
+        const Text(
+          'Quick Video Guides',
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w800,
+            color: AppColors.darkNavy,
+          ),
+        ),
+        const SizedBox(height: 10),
+
+        SizedBox(
+          height: 140,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            clipBehavior: Clip.none,
+            itemCount: videoClips.length,
+            separatorBuilder: (context, index) => const SizedBox(width: 12),
+            itemBuilder: (context, index) {
+              final clip = videoClips[index];
+              return Container(
+                width: 175,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x0A0F172A),
+                      blurRadius: 8,
+                      offset: Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: Stack(
+                    children: [
+                      // Clip Thumbnail
+                      Positioned.fill(
+                        child: Image.asset(
+                          clip.thumbnailAsset,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+
+                      // Vignette overlay
+                      Positioned.fill(
+                        child: Container(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                Colors.transparent,
+                                Colors.black.withValues(alpha: 0.85),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      // Duration Badge on Top Right
+                      Positioned(
+                        top: 8,
+                        right: 8,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.7),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            clip.durationStr,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      // Play Icon + Title at Bottom
+                      Positioned(
+                        left: 10,
+                        right: 10,
+                        bottom: 10,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(4),
+                                  decoration: const BoxDecoration(
+                                    color: AppColors.primaryOrange,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 12),
+                                ),
+                                const SizedBox(width: 6),
+                                Expanded(
+                                  child: Text(
+                                    clip.tag,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: Colors.white70,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              clip.title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w800,
+                                height: 1.25,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      // Tap trigger
+                      Positioned.fill(
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            onTap: () => VideoPlayerModal.show(context, clip),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
             },
           ),
         ),
