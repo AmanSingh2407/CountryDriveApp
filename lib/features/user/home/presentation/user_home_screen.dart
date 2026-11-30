@@ -24,6 +24,24 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> {
   DateTime _pickupDateTime = DateTime.now().add(const Duration(hours: 2));
   DateTime _returnDateTime = DateTime.now().add(const Duration(days: 1, hours: 2));
   String _selectedVehicleType = 'ALL';
+  final ScrollController _reviewsScrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _reviewsScrollController.dispose();
+    super.dispose();
+  }
+
+  void _scrollReviews(bool forward) {
+    if (!_reviewsScrollController.hasClients) return;
+    final current = _reviewsScrollController.offset;
+    final target = forward ? current + 300 : current - 300;
+    _reviewsScrollController.animateTo(
+      target.clamp(0.0, _reviewsScrollController.position.maxScrollExtent),
+      duration: const Duration(milliseconds: 350),
+      curve: Curves.easeInOut,
+    );
+  }
 
   void _showCityPicker() {
     CityPickerSheet.show(
@@ -438,7 +456,12 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> {
                 error: (e, stackTrace) => Center(child: Text('Failed to load fleet: $e')),
               ),
 
-              const SizedBox(height: 20),
+              const SizedBox(height: 28),
+
+              // Testimonials Section ("What Our Customers Say" from website)
+              _buildTestimonialsSection(),
+
+              const SizedBox(height: 28),
 
               // Why CountryDrive Section
               const Text('Why Rent with CountryDrive?', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.darkNavy)),
@@ -465,6 +488,131 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildTestimonialsSection() {
+    const testimonials = [
+      _CustomerReview(
+        name: 'Rahul Sharma',
+        role: 'Delhi • Weekend Traveler',
+        avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
+        rating: 5,
+        review: 'Super easy booking process and well-maintained vehicles. Loved the service! Saved almost 40% on hourly rates.',
+      ),
+      _CustomerReview(
+        name: 'Priya Mehta',
+        role: 'Noida • Marketing Professional',
+        avatarUrl: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80',
+        rating: 5,
+        review: 'Rented a scooter for my daily office commute. Affordable, clean, and hassle free. The EV option was super quiet!',
+      ),
+      _CustomerReview(
+        name: 'Amit Verma',
+        role: 'Gurgaon • Business Owner',
+        avatarUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
+        rating: 5,
+        review: 'Used an MPV for a family road trip to Rishikesh. Spacious seats, clean interiors, and friendly vendor. Five stars!',
+      ),
+      _CustomerReview(
+        name: 'Sneha Patel',
+        role: 'Bangalore • IT Consultant',
+        avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+        rating: 5,
+        review: 'Instant KYC verification and key handoff within 10 minutes. CountryDrive is our trusted choice for all road trips!',
+      ),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Section Header Row with Title & Arrow Controls
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFF3E8),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: const Text(
+                          'TESTIMONIALS',
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w900,
+                            color: AppColors.primaryOrange,
+                            letterSpacing: 0.8,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'What Our Customers Say',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                      color: AppColors.darkNavy,
+                      letterSpacing: -0.3,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  const Text(
+                    'Real experiences from riders who love Country Drive',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: Color(0xFF64748B),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Row(
+              children: [
+                _ReviewArrowBtn(
+                  icon: Icons.arrow_back_rounded,
+                  onTap: () => _scrollReviews(false),
+                ),
+                const SizedBox(width: 8),
+                _ReviewArrowBtn(
+                  icon: Icons.arrow_forward_rounded,
+                  onTap: () => _scrollReviews(true),
+                ),
+              ],
+            ),
+          ],
+        ),
+
+        const SizedBox(height: 14),
+
+        // Horizontal Carousel of Testimonial Cards
+        SizedBox(
+          height: 190,
+          child: ListView.separated(
+            controller: _reviewsScrollController,
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            clipBehavior: Clip.none,
+            itemCount: testimonials.length,
+            separatorBuilder: (context, index) => const SizedBox(width: 14),
+            itemBuilder: (context, index) {
+              final item = testimonials[index];
+              return _TestimonialCard(review: item);
+            },
+          ),
+        ),
+      ],
     );
   }
 }
@@ -589,6 +737,176 @@ class _WhyFeatureCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(description, style: TextStyle(fontSize: 11, color: AppColors.textSecondary, height: 1.3)),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CustomerReview {
+  final String name;
+  final String role;
+  final String avatarUrl;
+  final int rating;
+  final String review;
+
+  const _CustomerReview({
+    required this.name,
+    required this.role,
+    required this.avatarUrl,
+    required this.rating,
+    required this.review,
+  });
+}
+
+class _ReviewArrowBtn extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback onTap;
+
+  const _ReviewArrowBtn({required this.icon, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        width: 34,
+        height: 34,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          shape: BoxShape.circle,
+          border: Border.all(color: const Color(0xFFE2E8F0), width: 1.2),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x060F172A),
+              blurRadius: 6,
+              offset: Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Icon(icon, size: 16, color: AppColors.darkNavy),
+      ),
+    );
+  }
+}
+
+class _TestimonialCard extends StatelessWidget {
+  final _CustomerReview review;
+
+  const _TestimonialCard({required this.review});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 290,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFE2E8F0), width: 1.2),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x080F172A),
+            blurRadius: 12,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Author Header
+          Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.primaryOrange, width: 2),
+                ),
+                child: ClipOval(
+                  child: Image.network(
+                    review.avatarUrl,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) => Container(
+                      color: const Color(0xFFFFF3E8),
+                      child: Center(
+                        child: Text(
+                          review.name[0],
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w900,
+                            color: AppColors.primaryOrange,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      review.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.darkNavy,
+                        letterSpacing: -0.2,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      review.role,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF64748B),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+
+          // Star Rating
+          Row(
+            children: List.generate(
+              review.rating,
+              (index) => const Icon(
+                Icons.star_rounded,
+                size: 18,
+                color: Color(0xFFF59E0B),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+
+          // Review Body Text
+          Expanded(
+            child: Text(
+              review.review,
+              maxLines: 4,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 12.5,
+                height: 1.4,
+                fontWeight: FontWeight.w500,
+                color: Color(0xFF334155),
+              ),
             ),
           ),
         ],
